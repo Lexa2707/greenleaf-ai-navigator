@@ -1,1 +1,419 @@
+/* ==========================================================================
+   styles.css — Greenleaf AI Navigator
+   Задача: FE-020 · Адаптивная вёрстка главной страницы (Dashboard)
+   Подход: mobile-first, design tokens, low specificity, без !important
+   ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS — единый источник значений
+   -------------------------------------------------------------------------- */
+:root {
+  /* Бренд Greenleaf */
+  --color-brand:       #17a268;
+  --color-brand-dark:  #0e7a4c;
+  --color-brand-soft:  #e8f6ee;
+
+  /* Нейтральные */
+  --color-ink:      #14231c;
+  --color-muted:    #5a6b62;
+  --color-line:     #dce5df;
+  --color-surface:  #ffffff;
+  --color-bg:       #f4f8f5;
+
+  /* Обратная связь */
+  --color-danger:   #d93a3a;
+
+  /* Типографика */
+  --font-base: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-md:   1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.375rem;
+  --text-2xl:  clamp(1.6rem, 1rem + 2.4vw, 2.25rem);
+
+  /* Ритм отступов */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Скругления */
+  --radius-sm:   0.5rem;
+  --radius-md:   0.75rem;
+  --radius-pill: 999px;
+
+  /* Ограничение ширины контента */
+  --container-max: 75rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. БАЗА (normal flow — основной механизм страницы)
+   -------------------------------------------------------------------------- */
+body {
+  font-family: var(--font-base);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+}
+
+/* Контейнер: гибкий, но с читаемым максимумом */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+/* Визуально скрытый, но доступный скринридеру текст */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Видимый фокус для клавиатурной навигации */
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. ШАПКА — Flexbox (одна главная ось: логотип ← → навигация)
+   -------------------------------------------------------------------------- */
+.site-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-brand-dark);
+  letter-spacing: -0.01em;
+}
+
+/* Навигация — тоже одна ось, поэтому Flexbox */
+.nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.nav__link {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav__link:hover {
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand-dark);
+}
+
+/* --------------------------------------------------------------------------
+   4. HERO — обычный поток, текст по центру
+   -------------------------------------------------------------------------- */
+.hero {
+  padding-block: var(--space-6) var(--space-5);
+  text-align: center;
+}
+
+.hero__title {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-3);
+}
+
+.hero__text {
+  max-width: 46ch;          /* читаемая длина строки */
+  margin-inline: auto;
+  color: var(--color-muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. DASHBOARD — CSS Grid (двумерная система областей)
+   Mobile-first: по умолчанию одна колонка
+   -------------------------------------------------------------------------- */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding-bottom: var(--space-6);
+}
+
+.panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.panel__title {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   6. ФОРМА — обычный поток + Grid для парных полей
+   -------------------------------------------------------------------------- */
+.form-group {
+  margin-bottom: var(--space-4);
+  border: none;
+  padding: 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;   /* на узком экране — столбик */
+  gap: var(--space-4);
+}
+
+.form-label,
+.form-legend {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.form-label__required {
+  color: var(--color-danger);
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  font-size: var(--text-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
+  outline: none;
+}
+
+.form-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-top: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   7. ЧИПСЫ — Flexbox + wrap (одномерный набор с переносом)
+   -------------------------------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand-dark);
+}
+
+/* Состояние берётся из aria-pressed — единый источник правды,
+   отдельный класс-модификатор не нужен */
+.chip[aria-pressed="true"] {
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #ffffff;
+}
+
+.chip[aria-pressed="true"]::before {
+  content: "✓ ";
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   8. КНОПКИ
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--primary {
+  background-color: var(--color-brand);
+  color: #ffffff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--color-brand-dark);
+}
+
+.btn--primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn--primary:disabled {
+  background-color: var(--color-line);
+  color: var(--color-muted);
+}
+
+/* --------------------------------------------------------------------------
+   9. КАРТОЧКИ СТРАТЕГИЙ — поток + Flexbox для строки «заголовок + score»
+   -------------------------------------------------------------------------- */
+.strategy-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.strategy-card {
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+}
+
+.strategy-card--selected {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand-soft);
+}
+
+.strategy-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.strategy-card__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.strategy-card__score {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-brand);
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.strategy-card__meta {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
+}
+
+.strategy-card__text {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. ПОДВАЛ
+   -------------------------------------------------------------------------- */
+.site-footer {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  padding-block: var(--space-5);
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* --------------------------------------------------------------------------
+   11. MEDIA QUERIES — content-driven breakpoints, mobile-first
+   -------------------------------------------------------------------------- */
+
+/* ~640px: парным полям «Возраст» и «Пол» хватает места в одну строку */
+@media (min-width: 40rem) {
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .container {
+    padding-inline: var(--space-5);
+  }
+}
+
+/* ~1024px: форме и результатам хватает места стоять рядом */
+@media (min-width: 64rem) {
+  .dashboard {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+
+  .hero {
+    padding-block: var(--space-7) var(--space-6);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Уважение к настройкам пользователя
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+  }
+}
