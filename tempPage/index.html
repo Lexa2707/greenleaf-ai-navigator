@@ -5,56 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Greenleaf AI Navigator — система поддержки принятия решений для персонализации бизнес-презентаций партнёров Greenleaf">
   <title>Greenleaf AI Navigator — Главная</title>
-  <style>
-    /* Минимальные стили только для структуры */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1a1a1a; background: #f5f7f5; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-    header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 16px 0; }
-    header .container { display: flex; align-items: center; justify-content: space-between; }
-    .logo { font-weight: 800; font-size: 18px; color: #17A268; }
-    nav ul { list-style: none; display: flex; gap: 24px; }
-    nav a { text-decoration: none; color: #333; font-weight: 600; }
-    nav a:hover { color: #17A268; }
-    main { padding: 40px 0; }
-    .hero { text-align: center; margin-bottom: 48px; }
-    .hero h1 { font-size: 32px; margin-bottom: 12px; }
-    .hero p { font-size: 16px; color: #555; max-width: 640px; margin: 0 auto; }
-    .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-    .panel { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 24px; }
-    .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 20px; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; color: #333; margin-bottom: 6px; }
-    .form-group select, .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .chip { padding: 6px 14px; border: 1.5px solid #ddd; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fff; cursor: pointer; }
-    .chip.selected { background: #17A268; color: #fff; border-color: #17A268; }
-    .btn-primary { display: block; width: 100%; padding: 14px; background: #17A268; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 24px; }
-    .btn-primary:hover { background: #0E7A4C; }
-    .strategy-card { border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-    .strategy-card.selected { border-color: #17A268; background: #f0faf4; }
-    .strategy-card h3 { font-size: 16px; margin-bottom: 4px; }
-    .strategy-card .score { display: inline-block; background: #17A268; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: monospace; }
-    .strategy-card p { font-size: 13px; color: #666; margin-top: 8px; }
-    footer { background: #fff; border-top: 1px solid #e0e0e0; padding: 20px 0; margin-top: 48px; text-align: center; font-size: 13px; color: #888; }
-    @media (max-width: 768px) {
-      .dashboard { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      nav ul { gap: 12px; }
-    }
-  </style>
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <header>
-    <div class="container">
-      <div class="logo">🌿 Greenleaf AI Navigator</div>
-      <nav aria-label="Главная навигация">
-        <ul>
-          <li><a href="#dashboard">Аудитория</a></li>
-          <li><a href="#generator">Контент</a></li>
-          <li><a href="#history">История</a></li>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <p class="brand">🌿 Greenleaf AI Navigator</p>
+      <nav class="nav" aria-label="Главная навигация">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#dashboard">Аудитория</a></li>
+          <li><a class="nav__link" href="#generator">Контент</a></li>
+          <li><a class="nav__link" href="#history">История</a></li>
         </ul>
       </nav>
     </div>
@@ -64,21 +28,21 @@
     <div class="container">
 
       <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Персонализируйте презентацию за 2 минуты</h1>
-        <p>Опишите вашу аудиторию — система подберёт стратегию и сгенерирует готовый скрипт, промпт для AI-аватара или пост для соцсетей.</p>
+        <h1 class="hero__title" id="hero-title">Персонализируйте презентацию за 2 минуты</h1>
+        <p class="hero__text">Опишите вашу аудиторию — система подберёт стратегию и сгенерирует готовый скрипт, промпт для AI-аватара или пост для соцсетей.</p>
       </section>
 
-      <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title">
+      <section class="dashboard" id="dashboard" aria-labelledby="form-title">
 
-        <!-- Левая колонка: форма ввода -->
-        <article class="panel" aria-labelledby="form-title">
-          <h2 id="form-title">Портрет аудитории</h2>
+        <!-- Левая область: форма ввода -->
+        <article class="panel">
+          <h2 class="panel__title" id="form-title">Портрет аудитории</h2>
 
-          <form action="#" method="POST" novalidate>
+          <form class="form" action="#" method="POST" novalidate>
 
             <div class="form-group">
-              <label for="audience-type">Тип аудитории</label>
-              <select id="audience-type" name="type" required>
+              <label class="form-label" for="audience-type">Тип аудитории</label>
+              <select class="form-control" id="audience-type" name="type" required>
                 <option value="collective">Коллектив</option>
                 <option value="individual">Индивидуальный клиент</option>
               </select>
@@ -86,19 +50,19 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="age-range">Возраст</label>
-                <select id="age-range" name="age" required>
+                <label class="form-label" for="age-range">Возраст</label>
+                <select class="form-control" id="age-range" name="age" required>
                   <option value="18-25">18–25</option>
-                  <option value="26-35" selected>26–35</option>
-                  <option value="36-50">36–50</option>
+                  <option value="26-35">26–35</option>
+                  <option value="36-50" selected>36–50</option>
                   <option value="50+">50+</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="gender">Пол</label>
-                <select id="gender" name="gender" required>
-                  <option value="female">Женский</option>
+                <label class="form-label" for="gender">Пол</label>
+                <select class="form-control" id="gender" name="gender" required>
+                  <option value="female" selected>Женский</option>
                   <option value="male">Мужской</option>
                   <option value="mixed">Смешанный</option>
                 </select>
@@ -106,9 +70,9 @@
             </div>
 
             <div class="form-group">
-              <label for="region">Регион</label>
-              <select id="region" name="region" required>
-                <option value="ekb">Екатеринбург</option>
+              <label class="form-label" for="region">Регион</label>
+              <select class="form-control" id="region" name="region" required>
+                <option value="ekb" selected>Екатеринбург</option>
                 <option value="msk">Москва</option>
                 <option value="spb">Санкт-Петербург</option>
                 <option value="kzn">Казань</option>
@@ -118,60 +82,71 @@
             </div>
 
             <div class="form-group">
-              <label for="partner-name">Имя партнёра</label>
-              <input type="text" id="partner-name" name="name" placeholder="Алексей" required>
+              <label class="form-label" for="partner-name">Имя партнёра</label>
+              <input class="form-control" type="text" id="partner-name" name="name" value="Алексей" required>
             </div>
 
             <fieldset class="form-group">
-              <legend>Боли аудитории <span aria-hidden="true">*</span><span class="sr-only"> (обязательно)</span></legend>
+              <legend class="form-legend">
+                Боли аудитории <span class="form-label__required" aria-hidden="true">*</span>
+                <span class="visually-hidden">(обязательно)</span>
+              </legend>
               <div class="chips" role="group" aria-label="Выбор болей аудитории">
                 <button type="button" class="chip" aria-pressed="false">Стресс</button>
-                <button type="button" class="chip selected" aria-pressed="true">Сидячая работа</button>
+                <button type="button" class="chip" aria-pressed="true">Сидячая работа</button>
                 <button type="button" class="chip" aria-pressed="false">Нехватка времени</button>
                 <button type="button" class="chip" aria-pressed="false">Хочу подработку</button>
                 <button type="button" class="chip" aria-pressed="false">Кожа и уход</button>
                 <button type="button" class="chip" aria-pressed="false">Экология и безопасность</button>
               </div>
-              <p class="hint" style="font-size:12px;color:#888;margin-top:8px;">Выберите минимум одну боль</p>
+              <p class="form-hint">Выберите минимум одну боль</p>
             </fieldset>
 
-            <button type="submit" class="btn-primary">🚀 Анализировать и подобрать стратегию</button>
+            <button type="submit" class="btn btn--primary btn--block">
+              🚀 Анализировать и подобрать стратегию
+            </button>
 
           </form>
         </article>
 
-        <!-- Правая колонка: результаты -->
+        <!-- Правая область: результаты -->
         <aside class="panel" aria-labelledby="results-title">
-          <h2 id="results-title">Рекомендованные стратегии · рейтинг</h2>
+          <h2 class="panel__title" id="results-title">Рекомендованные стратегии · рейтинг</h2>
 
-          <article class="strategy-card selected" aria-labelledby="strat-1-title">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <h3 id="strat-1-title">★ Продуктовый фокус</h3>
-              <span class="score">0.86</span>
-            </div>
-            <p style="font-size:13px;color:#666;margin:4px 0 8px;">Здоровье и самочувствие · Carich · Sealuxe</p>
-            <p>Для аудитории с болью «сидячая работа» релевантность 88%. Минимум слов о бизнесе — говорим о самочувствии.</p>
-          </article>
+          <div class="strategy-list">
 
-          <article class="strategy-card" aria-labelledby="strat-2-title">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <h3 id="strat-2-title">Гибридный «Эко-офис»</h3>
-              <span class="score">0.71</span>
-            </div>
-            <p style="font-size:13px;color:#666;margin:4px 0 8px;">Эко-наборы для офиса · MIAOROU · YUIZKUE</p>
-            <p>Корпоративный эко-набор закрывает офис целиком и мягко ведёт к партнёрству.</p>
-          </article>
+            <article class="strategy-card strategy-card--selected" aria-labelledby="strat-1-title">
+              <div class="strategy-card__head">
+                <h3 class="strategy-card__title" id="strat-1-title">★ Продуктовый фокус</h3>
+                <span class="strategy-card__score">0.86</span>
+              </div>
+              <p class="strategy-card__meta">Здоровье и самочувствие · Carich · Sealuxe</p>
+              <p class="strategy-card__text">Для аудитории с болью «сидячая работа» релевантность 88%. Минимум слов о бизнесе — говорим о самочувствии.</p>
+            </article>
 
-          <article class="strategy-card" aria-labelledby="strat-3-title">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <h3 id="strat-3-title">Бизнес-фокус</h3>
-              <span class="score">0.44</span>
-            </div>
-            <p style="font-size:13px;color:#666;margin:4px 0 8px;">Дополнительный доход · партнёрская программа</p>
-            <p>Продукт как инструмент, главный аргумент — доход и график.</p>
-          </article>
+            <article class="strategy-card" aria-labelledby="strat-2-title">
+              <div class="strategy-card__head">
+                <h3 class="strategy-card__title" id="strat-2-title">Гибридный «Эко-офис»</h3>
+                <span class="strategy-card__score">0.71</span>
+              </div>
+              <p class="strategy-card__meta">Эко-наборы для офиса · MIAOROU · YUIZKUE</p>
+              <p class="strategy-card__text">Корпоративный эко-набор закрывает офис целиком и мягко ведёт к партнёрству.</p>
+            </article>
 
-          <button type="button" class="btn-primary" disabled>Перейти к генерации контента →</button>
+            <article class="strategy-card" aria-labelledby="strat-3-title">
+              <div class="strategy-card__head">
+                <h3 class="strategy-card__title" id="strat-3-title">Бизнес-фокус</h3>
+                <span class="strategy-card__score">0.44</span>
+              </div>
+              <p class="strategy-card__meta">Дополнительный доход · партнёрская программа</p>
+              <p class="strategy-card__text">Продукт как инструмент, главный аргумент — доход и график.</p>
+            </article>
+
+          </div>
+
+          <button type="button" class="btn btn--primary btn--block" disabled>
+            Перейти к генерации контента →
+          </button>
         </aside>
 
       </section>
@@ -179,9 +154,9 @@
     </div>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container">
-      <p>© 2026 Greenleaf AI Navigator · MVP · Лабораторная работа №4</p>
+      <p>© 2026 Greenleaf AI Navigator · MVP · Лабораторная работа №5</p>
     </div>
   </footer>
 
