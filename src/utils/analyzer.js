@@ -1,52 +1,17 @@
-// Чистая бизнес-логика: без React и без DOM — удобно тестировать.
+// src/utils/analyzer.js
 
-export const CRITERIA = [
-  { id: 'rel', label: 'Релевантность болям', weight: 0.4 },
-  { id: 'price', label: 'Доступность сегмента', weight: 0.3 },
-  { id: 'viral', label: 'Виральность в регионе', weight: 0.2 },
-  { id: 'simple', label: 'Простота для новичка', weight: 0.1 },
-];
+import { CRITERIA, PAIN_POINTS, STRATEGIES } from '../data/painPoints';
 
-export const PAIN_POINTS = [
-  { id: 'stress', label: 'Стресс', tags: ['calm', 'wellness'] },
-  { id: 'sedentary', label: 'Сидячая работа', tags: ['body', 'wellness'] },
-  { id: 'time', label: 'Нехватка времени', tags: ['convenience', 'home'] },
-  { id: 'income', label: 'Хочу подработку', tags: ['business'] },
-  { id: 'skin', label: 'Кожа и уход', tags: ['beauty'] },
-  { id: 'eco', label: 'Экология и безопасность', tags: ['eco', 'home'] },
-  { id: 'kids', label: 'Дети и семья', tags: ['kids', 'eco'] },
-  { id: 'energy', label: 'Усталость и тонус', tags: ['energy', 'wellness'] },
-];
-
-export const STRATEGIES = [
-  {
-    id: 'product',
-    name: 'Продуктовый фокус',
-    affinity: { calm: 0.92, wellness: 0.9, body: 0.95, energy: 0.88, beauty: 0.8, eco: 0.6, home: 0.5, kids: 0.62, convenience: 0.58, business: 0.12 },
-    price: 0.82,
-    virality: 0.62,
-    simplicity: 0.9,
-  },
-  {
-    id: 'hybrid',
-    name: 'Гибридный «Эко-офис»',
-    affinity: { eco: 0.9, home: 0.84, convenience: 0.78, business: 0.56, wellness: 0.52, kids: 0.54, calm: 0.5, body: 0.46, energy: 0.48, beauty: 0.44 },
-    price: 0.74,
-    virality: 0.72,
-    simplicity: 0.74,
-  },
-  {
-    id: 'business',
-    name: 'Бизнес-фокус',
-    affinity: { business: 0.96, convenience: 0.44, wellness: 0.32, calm: 0.28, body: 0.26, energy: 0.3, beauty: 0.36, eco: 0.3, home: 0.28, kids: 0.24 },
-    price: 0.58,
-    virality: 0.84,
-    simplicity: 0.52,
-  },
-];
-
+/**
+ * Ограничивает значение в диапазоне [min, max]
+ */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+/**
+ * Валидирует профиль аудитории
+ * @param {Object} profile - Объект с полями pains, age, gender, type
+ * @returns {Object} { valid: boolean, errors: string[] }
+ */
 export function validateAudience(profile) {
   const errors = [];
   if (!profile || !Array.isArray(profile.pains) || profile.pains.length === 0) {
@@ -55,18 +20,45 @@ export function validateAudience(profile) {
   return { valid: errors.length === 0, errors };
 }
 
-export function analyzeAudience(profile) {
-  const pains = Array.isArray(profile?.pains) ? profile.pains : [];
-  const tags = pains.flatMap((id) => {
+/**
+ * Анализирует боли аудитории и возвращает подходящую стратегию
+ * 
+ * Логика:
+ * - Собирает теги из выбранных болей
+ * - Для каждой стратегии считает релевантность по аффинити к тегам
+ * - Учитывает дополнительные факторы (возраст, пол, тип аудитории)
+ * - Возвращает лучшую стратегию с обоснованием
+ *
+ * @param {Array<string>} painIds - Массив идентификаторов болей
+ * @param {Object} profile - Дополнительные параметры (age, gender, type)
+ * @returns {Object} Объект с данными стратегии и обоснованием
+ */
+export function analyzeAudience(painIds, profile = {}) {
+  // Защита от некорректных входных данных
+  if (!Array.isArray(painIds) || painIds.length === 0) {
+    return {
+      id: 'hybrid',
+      name: 'Гибридный «Эко-офис»',
+      score: 0,
+      criteria: { rel: 0, price: 0, viral: 0, simple: 0 },
+      reasoning: 'Недостаточно данных для анализа. По умолчанию выбрана гибридная стратегия.'
+    };
+  }
+
+  // 1. Собираем все теги из выбранных болей
+  const tags = painIds.flatMap((id) => {
     const pain = PAIN_POINTS.find((item) => item.id === id);
     return pain ? pain.tags : [];
   });
 
-  const rows = STRATEGIES.map((strategy) => {
+  // 2. Для каждой стратегии считаем оценку по критериям
+  const scoredStrategies = STRATEGIES.map((strategy) => {
+    // Релевантность: среднее аффинити ко всем тегам
     const rel = tags.length
       ? tags.reduce((sum, tag) => sum + (strategy.affinity[tag] || 0.3), 0) / tags.length
       : 0.4;
 
+    // Доступность сегмента с учетом возраста и типа аудитории
     const price = clamp(
       strategy.price +
         (profile?.age === '50+' && strategy.id === 'business' ? -0.1 : 0) +
@@ -75,15 +67,21 @@ export function analyzeAudience(profile) {
       1,
     );
 
+    // Виральность с учетом пола
     const viral = clamp(strategy.virality + (profile?.gender === 'Женский' ? 0.04 : 0), 0, 1);
-    const simple = clamp(strategy.simplicity - (pains.length > 2 ? 0.06 : 0), 0, 1);
+    
+    // Простота уменьшается, если выбрано много болей
+    const simple = clamp(strategy.simplicity - (painIds.length > 2 ? 0.06 : 0), 0, 1);
 
     const criteria = { rel: clamp(rel, 0, 1), price, viral, simple };
 
-    const score =
-      Math.round(CRITERIA.reduce((sum, c) => sum + criteria[c.id] * c.weight, 0) * 100) / 100;
+    // Итоговый score по взвешенным критериям
+    const score = Math.round(
+      CRITERIA.reduce((sum, c) => sum + criteria[c.id] * c.weight, 0) * 100
+    ) / 100;
 
-    const topPain = pains
+    // Находим самую релевантную боль для этой стратегии
+    const topPain = painIds
       .map((id) => PAIN_POINTS.find((item) => item.id === id))
       .filter(Boolean)
       .sort(
@@ -92,12 +90,40 @@ export function analyzeAudience(profile) {
           Math.max(...a.tags.map((t) => strategy.affinity[t] || 0)),
       )[0];
 
-    const justification = topPain
-      ? `Для аудитории с болью «${topPain.label.toLowerCase()}» релевантность ${Math.round(criteria.rel * 100)}%.`
-      : 'Боли не выбраны — показана базовая стратегия.';
-
-    return { id: strategy.id, name: strategy.name, criteria, score, justification };
+    return {
+      id: strategy.id,
+      name: strategy.name,
+      criteria,
+      score,
+      topPain,
+    };
   });
 
-  return rows.sort((a, b) => b.score - a.score);
+  // 3. Сортируем по score и берем лучшую стратегию
+  const sorted = scoredStrategies.sort((a, b) => b.score - a.score);
+  const bestStrategy = sorted[0];
+
+  // 4. Формируем обоснование
+  let reasoning = '';
+  if (bestStrategy.topPain) {
+    const relPercent = Math.round(bestStrategy.criteria.rel * 100);
+    reasoning = `Для аудитории с болью «${bestStrategy.topPain.label.toLowerCase()}» релевантность ${relPercent}%. `;
+    
+    if (bestStrategy.criteria.rel > 0.8) {
+      reasoning += 'Высокая релевантность позволяет точно попасть в потребности ЦА.';
+    } else if (bestStrategy.criteria.rel > 0.6) {
+      reasoning += 'Хорошая релевантность, но стоит усилить акцент на ключевых болях.';
+    } else {
+      reasoning += 'Релевантность средняя — рекомендуется уточнить позиционирование.';
+    }
+  } else {
+    reasoning = 'Боли не распознаны — показана базовая стратегия.';
+  }
+
+  // 5. Возвращаем объект стратегии с обоснованием
+  return {
+    ...bestStrategy,
+    reasoning,
+    allScores: sorted.map(s => ({ id: s.id, name: s.name, score: s.score })),
+  };
 }
